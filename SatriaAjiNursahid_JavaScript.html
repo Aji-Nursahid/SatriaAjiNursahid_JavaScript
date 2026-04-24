@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Tebak Angka</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #eef2f3; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .game-card { background: white; padding: 2rem; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); text-align: center; width: 350px; }
+        h1 { color: #2c3e50; font-size: 1.5rem; }
+        input { width: 80%; padding: 10px; margin: 15px 0; border: 2px solid #ddd; border-radius: 8px; font-size: 1.1rem; outline: none; transition: 0.3s; }
+        input:focus { border-color: #3498db; }
+        button { background: #3498db; color: white; border: none; padding: 10px 20px; border-radius: 8px; cursor: pointer; font-weight: bold; width: 100%; transition: 0.3s; }
+        button:hover { background: #2980b9; }
+        #message { margin-top: 20px; font-weight: bold; min-height: 1.2em; color: #555; }
+        .stats { margin-top: 15px; font-size: 0.9rem; color: #7f8c8d; border-top: 1px solid #eee; padding-top: 10px; }
+    </style>
+</head>
+<body>
+
+<div class="game-card">
+    <h1>Tebak Angka 1-100</h1>
+    <p>Silahkan tebak berapa angka yang aku pilih xixixi:p</p>
+    <input type="number" id="userGuess" placeholder="Masukkan angka...">
+    <button onclick="checkGuess()">TEBAK!</button>
+    
+    <div id="message"></div>
+
+    <div class="stats">
+        <p id="attemptsDisplay">Percobaan: 0</p>
+        <p id="historyDisplay">Riwayat: -</p>
+    </div>
+    
+    <button onclick="resetGame()" style="background:#95a5a6; margin-top:10px; font-size: 0.8rem;">Reset Game</button>
+</div>
+
+<script>
+    let randomNumber = Math.floor(Math.random() * 100) + 1; 
+    let attempts = 0;
+    let guessHistory = [];
+
+    function checkGuess() {
+        const inputElement = document.getElementById("userGuess");
+        let guess = Number(inputElement.value); 
+        let message = "";
+        let feedbackElement = document.getElementById("message");
+
+        if (!guess || guess < 1 || guess > 100) {
+            message = "⚠️ Masukkan angka yang valid (1-100)!";
+        } else {
+            attempts++;
+
+            if (guess === randomNumber) {
+                message = `🎉 BENAR! Angkanya adalah ${randomNumber}.`;
+                feedbackElement.style.color = "#27ae60";
+                inputElement.disabled = true;
+            } else if (guess > randomNumber) {
+                message = "Terlalu TINGGI! Coba lagi.";
+                feedbackElement.style.color = "#e67e22";
+            } else {
+                message = "Terlalu RENDAH! Coba lagi.";
+                feedbackElement.style.color = "#e67e22";
+            }
+
+            guessHistory.push(guess);
+            updateStats();
+        }
+
+        feedbackElement.innerText = message;
+        inputElement.value = ""; // Clear input
+        inputElement.focus();
+    }
+
+    function updateStats() {
+        let historyText = "";
+        for (let i = 0; i < guessHistory.length; i++) {
+            historyText += guessHistory[i];
+            if (i < guessHistory.length - 1) {
+                historyText += ", ";
+            }
+        }
+
+        document.getElementById("attemptsDisplay").innerText = "Percobaan: " + attempts;
+        document.getElementById("historyDisplay").innerText = "Riwayat: " + historyText;
+    }
+
+    function resetGame() {
+        randomNumber = Math.floor(Math.random() * 100) + 1;
+        attempts = 0;
+        guessHistory = [];
+        document.getElementById("message").innerText = "Game direset!";
+        document.getElementById("message").style.color = "#555";
+        document.getElementById("userGuess").disabled = false;
+        updateStats();
+    }
+</script>
+
+</body>
+</html>
